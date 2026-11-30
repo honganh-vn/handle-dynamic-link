@@ -41,6 +41,7 @@ export default {
     <meta name="twitter:title" content="${escapeHtml(decodedProductName)}" />
     <meta name="twitter:image" content="${escapeHtml(decodedThumbnail)}" />
     <link rel="stylesheet" href="/style.css" />
+    <script src="/assets/js/desktop-antd.js"></script>
   </head>
   <body>
     <div class="container">

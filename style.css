@@ -1,4 +1,5 @@
 body {
+  min-height: 100vh;
   margin: 0;
   font-family: sans-serif;
   display: flex;
@@ -69,4 +70,23 @@ version {
   margin-bottom: 50px;
   position: fixed;
   bottom: 10vh;
+}
+
+/* Desktop/iPad: trang được dựng bằng Ant Design (assets/js/desktop-antd.js) */
+.antd-loading .container {
+  visibility: hidden;
+}
+
+.antd-ready .container {
+  display: none;
+}
+
+.antd-ready body {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+}
+
+html:not(.antd-ready) #desktop-root {
+  display: none;
 }
