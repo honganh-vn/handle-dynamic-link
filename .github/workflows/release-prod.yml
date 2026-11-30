@@ -10,9 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - name: Publish to Cloudflare Pages
-        uses: cloudflare/pages-action@v1.5.0
+        uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 36a3c5f41147f61680b1cfeae59a9d1d
-          projectName: dlink-honganh-vn
-          directory: ./
+          command: pages deploy ./ --project-name=dlink-honganh-vn --branch=master
