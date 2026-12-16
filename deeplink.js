@@ -1,4 +1,13 @@
-(function (window, document) {
+// Phones and tablets only; true at most once per session (alreadyTried).
+function shouldAutoOpen(userAgent, maxTouchPoints, alreadyTried) {
+  var ua = userAgent || "";
+  if (!ua || alreadyTried) return false;
+  if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+  // iPad in desktop mode reports a Macintosh UA but has a touch screen.
+  return /Macintosh/i.test(ua) && maxTouchPoints > 1;
+}
+
+function initDeepLinker(window, document) {
   window.dataLayer = window.dataLayer || [];
   var pathAndQuery = window.location.pathname + window.location.search;
   var ua = window.navigator.userAgent;
@@ -27,15 +36,19 @@
   function DeepLinker(options) {
     var uuid = generateUUID();
 
-    this.openOnApp = function () {
+    // store: false only tries the app; the page stays so a slow dialog (Zalo) cannot end up on the store.
+    this.openOnApp = function (openOptions) {
+      var goToStore = !(openOptions && openOptions.store === false);
       // App đã mở = tab mất focus/bị ẩn. Đây là tín hiệu tại trình duyệt,
       // không phụ thuộc server nên tức thời, không bị trễ do API chậm.
       var appOpened = false;
       var markAppOpened = function () {
         if (document.hidden) appOpened = true;
       };
-      document.addEventListener("visibilitychange", markAppOpened);
-      window.addEventListener("pagehide", markAppOpened);
+      if (goToStore) {
+        document.addEventListener("visibilitychange", markAppOpened);
+        window.addEventListener("pagehide", markAppOpened);
+      }
 
       window.location =
         "cplatform://shop.honganh.vn/" +
@@ -43,6 +56,8 @@
         (pathAndQuery.includes("?") ? "&" : "?") +
         "uuid=" +
         uuid;
+
+      if (!goToStore) return;
 
       setTimeout(function () {
         document.removeEventListener("visibilitychange", markAppOpened);
@@ -66,4 +81,7 @@
   }
 
   window.DeepLinker = DeepLinker;
-})(window, document);
+}
+
+if (typeof window !== "undefined") initDeepLinker(window, document);
+if (typeof module !== "undefined" && module.exports) module.exports = { initDeepLinker: initDeepLinker, shouldAutoOpen: shouldAutoOpen }; // node --test
