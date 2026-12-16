@@ -64,6 +64,17 @@ export default {
       const handleOpenApp = () => {
         linker.openOnApp();
       };
+
+      // One automatic try per session and address; sessionStorage can throw (private mode), then still try.
+      (function () {
+        var key = "dlink_auto_open:" + window.location.pathname + window.location.search;
+        var tried = false;
+        try {
+          tried = sessionStorage.getItem(key) === "1";
+          if (!tried) sessionStorage.setItem(key, "1");
+        } catch (e) { }
+        if (shouldAutoOpen(navigator.userAgent, navigator.maxTouchPoints, tried)) linker.openOnApp({ store: false });
+      })();
     </script>
   </body>
 </html>`;
