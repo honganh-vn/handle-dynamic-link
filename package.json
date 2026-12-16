@@ -1,0 +1,9 @@
+{
+  "name": "handle-dynamic-link",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "inject-version": "node scripts/inject-version.js"
+  }
+}

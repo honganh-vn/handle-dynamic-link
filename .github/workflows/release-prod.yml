@@ -1,17 +1,43 @@
+# Push lên master: test -> điền version từ package.json -> deploy Cloudflare Pages -> gắn tag vX.Y.Z.
+# Version chỉ nằm ở package.json ("1.2.0" -> tag v1.2.0); index.html và _worker.js giữ placeholder __VERSION__,
+# bước "Inject version" điền vào ngay trước khi deploy (scripts/inject-version.js).
+# Tag gắn bằng scripts/tag-release.sh sau khi deploy thành công; không tăng package.json thì bỏ qua êm,
+# bản thử (1.2.0-rc.1) không gắn tag.
 name: Release prod
 
 on:
   push:
     branches:
       - master
+
+# Một lần chạy một lúc, theo thứ tự push; không huỷ lần đang deploy dở.
+concurrency:
+  group: release-prod
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # để đẩy tag
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: node --test
+      - name: Inject version
+        run: node scripts/inject-version.js
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 36a3c5f41147f61680b1cfeae59a9d1d
           command: pages deploy ./ --project-name=dlink-honganh-vn --branch=master
+      - name: Tag the release
+        env:
+          GH_SHA: ${{ github.sha }}
+        run: bash scripts/tag-release.sh "$GH_SHA"
