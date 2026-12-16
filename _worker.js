@@ -49,7 +49,7 @@ export default {
       <img class="logo" src="/assets/images/logo-honganh-new.png" alt="Hồng Anh B2B" />
       <div class="text-title">Hồng Anh B2B</div>
       <button class="btn-open" onclick="handleOpenApp()">Mở ứng dụng</button>
-      <version>v1.1.76</version>
+      <version>v__VERSION__</version>
     </div>
     <script src="/deeplink.js"></script>
     <script>
